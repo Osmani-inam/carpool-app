@@ -109,7 +109,7 @@ async function signup(){
   try{
     const body = {
       name: document.getElementById('su_name').value,
-      phone: document.getElementById('su_phone').value
+      phone: document.getElementById('su_phone').value, email: document.getElementById('su_email').value
     };
     const data = await api('/api/auth/signup', {method:'POST', body, auth:false});
     setSession(data);
@@ -567,3 +567,4 @@ setInterval(loadPublicUpcoming, PUBLIC_RIDE_REFRESH_INTERVAL_MS);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadPublicUpcoming();
 });
+
