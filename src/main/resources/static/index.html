@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carpool — Nanded ↔ Hyderabad</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🚗 Carpool<span> · Nanded ↔ Hyderabad</span></h1>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="apiBaseWrap">API base:
+      <input id="apiBase" value="http://localhost:8080">
+    </div>
+    <div id="authInfo">Not logged in</div>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="portfolio" class="active">Home</button>
+  <button data-tab="auth">Login with OTP</button>
+  <button data-tab="car">My Car</button>
+  <button data-tab="postride">Post a Ride</button>
+  <button data-tab="browse">Browse / Search</button>
+  <button data-tab="myrides">My Rides &amp; Requests</button>
+  <button data-tab="live">Live Location</button>
+  <button data-tab="ratings">Ratings</button>
+  <button data-tab="admin" id="adminTabBtn" style="display:none">Admin</button>
+</nav>
+
+<div id="requestPopup" class="requestPopup" role="status">
+  <h3>New seat request</h3>
+  <p id="requestPopupText"></p>
+  <div class="requestPopupActions">
+    <button class="btn small" onclick="respondToPopupRequest('accept')">Accept</button>
+    <button class="btn small danger" onclick="respondToPopupRequest('reject')">Reject</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- AUTH -->
+  <section id="tab-auth">
+    <div class="card">
+      <h2>Create account</h2>
+      <div class="row">
+        <div><label>Name</label><input id="su_name" placeholder="Your name"></div>
+        <div><label>Phone</label><input id="su_phone" placeholder="9990001111"></div>
+      </div>
+      <button class="btn" onclick="signup()">Create account</button>
+      <div id="su_msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Log in with phone + OTP</h2>
+      <div class="row">
+        <div><label>Phone</label><input id="li_phone" placeholder="9990001111"></div>
+        <div><label>OTP</label><input id="li_otp" placeholder="Enter 6-digit OTP"></div>
+      </div>
+      <div id="otpMeta" class="muted" style="margin-top:8px">OTP expires in 5 minutes.</div>
+      <div id="otpTimer" class="muted" style="margin-top:6px; font-weight:600; color: var(--accent2);">Resend available now</div>
+      <button id="sendOtpBtn" class="btn small" onclick="requestOtp()">Send OTP</button>
+      <button class="btn" onclick="login()">Verify &amp; Log in</button>
+      <button class="btn secondary" onclick="logout()">Log out</button>
+      <div id="li_msg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- CAR -->
+  <section id="tab-car">
+    <div id="carForm" class="card">
+      <h2>Add a car (as ride owner)</h2>
+      <div class="row">
+        <div><label>Model</label><input id="car_model" placeholder="Swift Dzire"></div>
+        <div><label>Number plate</label><input id="car_plate" placeholder="MH26AB1234"></div>
+        <div><label>Total seats (excl. driver)</label><input id="car_seats" type="number" value="4" min="1"></div>
+      </div>
+      <button class="btn" onclick="createCar()">Add car</button>
+      <div id="car_msg" class="msg"></div>
+    </div>
+    <div class="card">
+      <h3>My cars</h3>
+      <div id="carList" class="muted">Log in and this will load automatically.</div>
+      <button class="btn small secondary" onclick="loadCars()">Refresh</button>
+      <button id="addAnotherCarBtn" class="btn small" onclick="showCarForm()" hidden>Add another car</button>
+    </div>
+  </section>
+
+  <!-- POST RIDE -->
+  <section id="tab-postride">
+    <div class="card">
+      <h2>Post a ride</h2>
+      <div class="row">
+        <div><label>Car</label><select id="pr_car"></select></div>
+        <div><label>Price per seat (₹)</label><input id="pr_price" type="number" value="600"></div>
+      </div>
+      <div class="row">
+        <div><label>Origin</label><input id="pr_origin" value="Nanded"></div>
+        <div><label>Destination</label><input id="pr_destination" value="Hyderabad"></div>
+      </div>
+      <label>Pickup point</label><input id="pr_pickup" placeholder="Nanded Bus Stand">
+      <div class="row">
+        <div><label>Date</label><input id="pr_date" type="date"></div>
+        <div><label>Time</label><input id="pr_time" type="time" value="06:00"></div>
+        <div><label>End time</label><input id="pr_end_time" type="time" value="12:00"></div>
+      </div>
+      <button class="btn" onclick="postRide()">Post ride</button>
+      <button class="btn small secondary" onclick="loadCarsIntoDropdown()">Refresh car list</button>
+      <div id="pr_msg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- BROWSE -->
+  <section id="tab-browse">
+    <div class="card">
+      <h2>Search rides</h2>
+      <div class="row">
+        <div><label>Origin</label><input id="s_origin" value="Nanded"></div>
+        <div><label>Destination</label><input id="s_destination" value="Hyderabad"></div>
+        <div><label>Date</label><input id="s_date" type="date"></div>
+      </div>
+      <button class="btn" onclick="searchRides()">Search</button>
+      <div id="s_msg" class="msg"></div>
+      <div id="searchResults" class="ride-list" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Seat map — request a specific seat</h3>
+      <div id="seatMapWrap" class="muted">Search and click a ride to load its seat map here.</div>
+    </div>
+  </section>
+
+  <!-- MY RIDES & REQUESTS -->
+  <section id="tab-myrides">
+    <div class="card">
+      <h2>Rides I own</h2>
+      <div id="myRidesList" class="ride-list"></div>
+      <button class="btn small secondary" onclick="loadMyRides()">Refresh</button>
+    </div>
+    <div class="card">
+      <h3>Incoming seat requests</h3>
+      <p class="muted">New passenger requests will appear here automatically and as a popup.</p>
+      <div id="incomingRequests" class="ride-list" style="margin-top:10px">Log in to monitor requests.</div>
+      <div id="req_msg" class="msg"></div>
+    </div>
+    <div class="card">
+      <h3>Mark a ride's status (owner only)</h3>
+      <div class="row">
+        <div><label>Ride ID</label><input id="st_rideId" placeholder="e.g. 1"></div>
+        <div><label>New status</label>
+          <select id="st_status">
+            <option value="UPCOMING">UPCOMING</option>
+            <option value="ONGOING">ONGOING</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn small" onclick="updateStatus()">Update status</button>
+      <div id="st_msg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="tab-admin">
+    <div class="card">
+      <h2>Admin: all rides</h2>
+      <p class="muted">You can delete any ride here. Its seats, requests and ratings are deleted with it.</p>
+      <div id="adminRidesList" class="ride-list"></div>
+      <button class="btn small secondary" onclick="loadAdminRides()">Refresh</button>
+      <div id="admin_msg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- LIVE LOCATION -->
+  <section id="tab-live">
+    <div class="card">
+      <h2><span id="liveDot"></span>Live location</h2>
+      <div class="row">
+        <div><label>Ride ID</label><input id="live_rideId" placeholder="e.g. 1"></div>
+      </div>
+      <h3 style="margin-top:16px">Owner: share your location</h3>
+      <div class="row">
+        <div><label>Latitude</label><input id="live_lat" value="19.1383"></div>
+        <div><label>Longitude</label><input id="live_lng" value="77.3210"></div>
+      </div>
+      <button class="btn" onclick="connectAndShare()">Connect &amp; send location</button>
+      <button class="btn secondary" onclick="disconnectLive()">Disconnect</button>
+
+      <h3 style="margin-top:16px">Passenger: watch live location</h3>
+      <button class="btn" onclick="watchLocation()">Watch this ride</button>
+      <button class="btn small secondary" onclick="pollLocationOnce()">Poll once (REST fallback)</button>
+      <div id="live_msg" class="msg"></div>
+      <div id="live_output" class="muted" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- RATINGS -->
+  <section id="tab-ratings">
+    <div class="card">
+      <h2>Rate someone after a completed ride</h2>
+      <div class="row">
+        <div><label>Ride ID</label><input id="rt_rideId" placeholder="e.g. 1"></div>
+        <div><label>User ID being rated</label><input id="rt_userId" placeholder="e.g. 2"></div>
+        <div><label>Stars (1-5)</label><input id="rt_stars" type="number" min="1" max="5" value="5"></div>
+      </div>
+      <label>Comment</label><input id="rt_comment" placeholder="Great ride, on time!">
+      <button class="btn" onclick="submitRating()">Submit rating</button>
+      <div id="rt_msg" class="msg"></div>
+    </div>
+    <div class="card">
+      <h3>View a user's ratings</h3>
+      <div class="row">
+        <div><label>User ID</label><input id="rt_view_userId" placeholder="e.g. 1"></div>
+      </div>
+      <button class="btn small secondary" onclick="viewRatings()">Load ratings</button>
+      <div id="ratingsList" class="muted" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO WIDGET -->
+  <section id="tab-portfolio" class="active">
+    <div class="card hero">
+      <div>
+        <h2>Find your ride home</h2>
+        <p>Browse all available rides and upcoming trip options from Nanded to Hyderabad and back.</p>
+      </div>
+      <div class="heroActions">
+        <button class="btn small" onclick="setActiveTab('browse')">Search rides</button>
+        <button class="btn small secondary" onclick="loadPublicUpcoming()">Refresh</button>
+      </div>
+    </div>
+
+    <div id="publicUpcomingCard" class="card">
+      <h3>All available rides</h3>
+      <div id="publicUpcoming" class="widgetPreview">Loading available rides...</div>
+    </div>
+
+    <div id="upcomingRideCard" class="card">
+      <h3>Upcoming rides</h3>
+      <div id="upcomingRidePreview" class="widgetPreview">Loading upcoming rides...</div>
+    </div>
+
+    <div id="pf_msg" class="msg"></div>
+  </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
