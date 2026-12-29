@@ -122,11 +122,11 @@ async function requestOtp(){
     const phone = document.getElementById('li_phone').value;
     const endpoint = otpResendLock ? '/api/auth/resend-otp' : '/api/auth/send-otp';
     const res = await api(endpoint, {method:'POST', body:{phone}, auth:false});
-    document.getElementById('li_otp').value = res.otp;
+    document.getElementById('li_otp').value = res.otp || '';
     setOtpMeta(`OTP expires in ${res.expiresInSeconds} seconds.`);
     const resendSeconds = Math.max(0, Number(res.resendInSeconds || 30));
     startOtpCountdown(resendSeconds);
-    showMsg('li_msg', `${res.message} Demo OTP copied into the OTP field.`, true);
+    showMsg('li_msg', res.message, true);
   }catch(e){
     showOtpError(e.message);
     showMsg('li_msg', e.message, false);

@@ -22,6 +22,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AdminService adminService;
+    private final EmailService emailService;
 
     private static final int OTP_TTL_SECONDS = 300;   // 5 minutes
     private static final int OTP_RESEND_SECONDS = 30;
@@ -62,8 +63,14 @@ public class AuthService {
         long expiresAt = Instant.now().getEpochSecond() + OTP_TTL_SECONDS;
         otpStore.put(phone, new OtpEntry(otp, expiresAt));
 
+        User user = userRepository.findByPhone(phone).orElseThrow();
+        if (emailService.isConfigured() && user.getEmail() != null && !user.getEmail().isBlank()) {
+            emailService.sendOtpEmail(user.getEmail(), otp);
+            return new SendOtpResponse(null, OTP_TTL_SECONDS, OTP_RESEND_SECONDS,
+                    "OTP sent to your email. Please check your inbox (and spam folder).");
+        }
         return new SendOtpResponse(otp, OTP_TTL_SECONDS, OTP_RESEND_SECONDS,
-                "OTP generated (demo mode — no real SMS is sent, it's returned directly).");
+                "OTP generated (demo mode — email not configured yet).");
     }
 
     public AuthResponse otpLogin(OtpLoginRequest req) {
