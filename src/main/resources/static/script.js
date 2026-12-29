@@ -109,11 +109,63 @@ async function signup(){
   try{
     const body = {
       name: document.getElementById('su_name').value,
-      phone: document.getElementById('su_phone').value, email: document.getElementById('su_email').value
+      phone: document.getElementById('su_phone').value,
+      email: document.getElementById('su_email').value
     };
-    const data = await api('/api/auth/signup', {method:'POST', body, auth:false});
+    const res = await api('/api/auth/signup/start', {method:'POST', body, auth:false});
+    if (res.status === 'exists') {
+      document.getElementById('su_exists').style.display = 'block';
+      document.getElementById('su_exists_text').textContent =
+        'This number is already registered with ' + res.maskedEmail + '. Log in, or change the email if it is wrong.';
+      showMsg('su_msg', res.message, false);
+      return;
+    }
+    document.getElementById('su_exists').style.display = 'none';
+    document.getElementById('su_otp_row').style.display = 'block';
+    showMsg('su_msg', res.message, true);
+  }catch(e){ showMsg('su_msg', e.message, false); }
+}
+
+async function verifySignup(){
+  try{
+    const body = { phone: document.getElementById('su_phone').value,
+                   otp: document.getElementById('su_otp').value };
+    const data = await api('/api/auth/signup/verify', {method:'POST', body, auth:false});
     setSession(data);
-    showMsg('su_msg', 'Account created. Request an OTP and log in with your phone number.', true);
+    showMsg('su_msg', 'Email verified. Account created and you are logged in.', true);
+    setActiveTab('portfolio'); loadPublicUpcoming();
+  }catch(e){ showMsg('su_msg', e.message, false); }
+}
+
+function goToLogin(){
+  document.getElementById('li_phone').value = document.getElementById('su_phone').value;
+  document.getElementById('li_phone').scrollIntoView({behavior:'smooth'});
+  showMsg('li_msg', 'Click Send OTP - it will go to your registered email.', true);
+}
+
+function showChangeEmail(){
+  document.getElementById('ce_row').style.display = 'block';
+  document.getElementById('ce_email').focus();
+}
+
+async function startChangeEmail(){
+  try{
+    const body = { phone: document.getElementById('su_phone').value,
+                   newEmail: document.getElementById('ce_email').value };
+    const res = await api('/api/auth/change-email/start', {method:'POST', body, auth:false});
+    document.getElementById('ce_otp_row').style.display = 'block';
+    showMsg('su_msg', res.message, true);
+  }catch(e){ showMsg('su_msg', e.message, false); }
+}
+
+async function verifyChangeEmail(){
+  try{
+    const body = { phone: document.getElementById('su_phone').value,
+                   otp: document.getElementById('ce_otp').value };
+    const data = await api('/api/auth/change-email/verify', {method:'POST', body, auth:false});
+    setSession(data);
+    showMsg('su_msg', 'Email changed successfully. You are logged in.', true);
+    setActiveTab('portfolio'); loadPublicUpcoming();
   }catch(e){ showMsg('su_msg', e.message, false); }
 }
 
@@ -567,4 +619,3 @@ setInterval(loadPublicUpcoming, PUBLIC_RIDE_REFRESH_INTERVAL_MS);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadPublicUpcoming();
 });
-

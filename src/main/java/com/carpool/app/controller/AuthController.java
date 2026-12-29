@@ -18,6 +18,26 @@ public class AuthController {
         return authService.signup(req);
     }
 
+    @PostMapping("/signup/start")
+    public StartResponse startSignup(@Valid @RequestBody SignupRequest req) {
+        return authService.startSignup(req);
+    }
+
+    @PostMapping("/signup/verify")
+    public AuthResponse verifySignup(@Valid @RequestBody VerifyOtpRequest req) {
+        return authService.verifySignup(req.getPhone(), req.getOtp());
+    }
+
+    @PostMapping("/change-email/start")
+    public StartResponse startEmailChange(@Valid @RequestBody ChangeEmailRequest req) {
+        return authService.startEmailChange(req.getPhone(), req.getNewEmail());
+    }
+
+    @PostMapping("/change-email/verify")
+    public AuthResponse verifyEmailChange(@Valid @RequestBody VerifyOtpRequest req) {
+        return authService.verifyEmailChange(req.getPhone(), req.getOtp());
+    }
+
     @PostMapping("/send-otp")
     public SendOtpResponse sendOtp(@Valid @RequestBody SendOtpRequest req) {
         return authService.sendOtp(req.getPhone());

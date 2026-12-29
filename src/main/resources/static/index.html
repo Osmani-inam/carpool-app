@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carpool — Nanded ↔ Hyderabad</title>
+<meta name="description" content="Carpool rides between Nanded and Hyderabad. Post a ride, book a seat, travel together.">
+<meta property="og:title" content="My Carpool App is LIVE! Nanded ↔ Hyderabad">
+<meta property="og:description" content="Post a ride, book a seat, travel together between Nanded and Hyderabad.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://carpool-app-hvbs.onrender.com/">
+<meta property="og:image" content="https://carpool-app-hvbs.onrender.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://carpool-app-hvbs.onrender.com/share.jpg">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,9 +60,30 @@
       <h2>Create account</h2>
       <div class="row">
         <div><label>Name</label><input id="su_name" placeholder="Your name"></div>
-        <div><label>Phone</label><input id="su_phone" placeholder="9990001111"></div><div><label>Email (OTP will come here)</label><input id="su_email" type="email" placeholder="you@gmail.com"></div>
+        <div><label>Phone</label><input id="su_phone" placeholder="9990001111"></div>
+        <div><label>Email (OTP will come here)</label><input id="su_email" type="email" placeholder="you@gmail.com"></div>
       </div>
       <button class="btn" onclick="signup()">Create account</button>
+      <div id="su_otp_row" style="display:none; margin-top:10px">
+        <label>OTP from your email</label>
+        <input id="su_otp" placeholder="Enter 6-digit OTP">
+        <button class="btn" onclick="verifySignup()">Verify OTP &amp; Create account</button>
+      </div>
+      <div id="su_exists" style="display:none; margin-top:10px">
+        <p id="su_exists_text" class="muted"></p>
+        <button class="btn small" onclick="goToLogin()">Log in with OTP</button>
+        <button class="btn small secondary" onclick="showChangeEmail()">Email galat hai? Change karo</button>
+      </div>
+      <div id="ce_row" style="display:none; margin-top:10px">
+        <label>New email (OTP will come here)</label>
+        <input id="ce_email" type="email" placeholder="new@gmail.com">
+        <button class="btn small" onclick="startChangeEmail()">Send OTP to new email</button>
+        <div id="ce_otp_row" style="display:none; margin-top:8px">
+          <label>OTP from new email</label>
+          <input id="ce_otp" placeholder="Enter 6-digit OTP">
+          <button class="btn" onclick="verifyChangeEmail()">Verify &amp; Change email</button>
+        </div>
+      </div>
       <div id="su_msg" class="msg"></div>
     </div>
 
@@ -255,4 +285,3 @@
 <script src="script.js"></script>
 </body>
 </html>
-

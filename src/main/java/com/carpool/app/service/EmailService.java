@@ -23,6 +23,16 @@ public class EmailService {
         return apiKey != null && !apiKey.isBlank() && from != null && !from.isBlank();
     }
 
+    public void sendEmail(String to, String subject, String text) {
+        Map<String, Object> body = Map.of(
+                "sender", Map.of("name", "Team Carpool", "email", from),
+                "to", List.of(Map.of("email", to)),
+                "subject", subject,
+                "textContent", text);
+        restClient.post().uri("/v3/smtp/email").header("api-key", apiKey)
+                .contentType(MediaType.APPLICATION_JSON).body(body).retrieve().toBodilessEntity();
+    }
+
     public void sendOtpEmail(String to, String otp) {
         Map<String, Object> body = Map.of(
                 "sender", Map.of("name", "Team Carpool", "email", from),

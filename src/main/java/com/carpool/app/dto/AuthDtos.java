@@ -39,6 +39,28 @@ public class AuthDtos {
     }
 
     @Data
+    public static class VerifyOtpRequest {
+        @NotBlank private String phone;
+        @NotBlank private String otp;
+    }
+
+    @Data
+    public static class ChangeEmailRequest {
+        @NotBlank private String phone;
+        @NotBlank private String newEmail;
+    }
+
+    @Data
+    public static class StartResponse {
+        private String status; // otp_sent | exists
+        private String maskedEmail;
+        private String message;
+        public StartResponse(String status, String maskedEmail, String message) {
+            this.status = status; this.maskedEmail = maskedEmail; this.message = message;
+        }
+    }
+
+    @Data
     public static class AuthResponse {
         private String token;
         private Long userId;
