@@ -55,9 +55,13 @@ public class AuthService {
 
     public SendOtpResponse sendOtp(String rawPhone) {
         String phone = normalizePhone(rawPhone);
-        User user = userRepository.findByPhone(phone)
-                .or(() -> userRepository.findByPhone("+91" + phone))
-                .or(() -> userRepository.findByPhone("91" + phone))
+        User user = java.util.stream.Stream.of(phone, "+91" + phone, "91" + phone)
+                .map(userRepository::findByPhone)
+                .flatMap(java.util.Optional::stream)
+                .sorted((a, b) -> Boolean.compare(
+                        b.getEmail() != null && !b.getEmail().isBlank(),
+                        a.getEmail() != null && !a.getEmail().isBlank()))
+                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No account found for this phone number — sign up first"));
         String otp = String.format("%06d", RANDOM.nextInt(1_000_000));
         long expiresAt = Instant.now().getEpochSecond() + OTP_TTL_SECONDS;
