@@ -11,7 +11,7 @@ let popupRequest = null;
 let knownAcceptedBookingIds = new Set();
 const PUBLIC_RIDE_REFRESH_INTERVAL_MS = 60_000;
 
-function apiBase(){ return document.getElementById('apiBase').value.replace(/\/$/, ''); }
+function apiBase(){ const v=document.getElementById('apiBase').value.trim().replace(/\/$/, ''); return v || window.location.origin; }
 
 // ---------- tabs ----------
 function setActiveTab(tabName){

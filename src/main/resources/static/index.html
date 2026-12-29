@@ -6,6 +6,8 @@
 <title>Carpool — Nanded ↔ Hyderabad</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,8 +15,8 @@
 <header>
   <h1>🚗 Carpool<span> · Nanded ↔ Hyderabad</span></h1>
   <div style="display:flex;align-items:center;gap:16px">
-    <div id="apiBaseWrap">API base:
-      <input id="apiBase" value="http://localhost:8080">
+    <div id="apiBaseWrap" style="display:none">API base:
+      <input id="apiBase" value="">
     </div>
     <div id="authInfo">Not logged in</div>
   </div>
