@@ -446,7 +446,7 @@ async function loadMyRides(){
 async function deleteRide(rideId){
   if (!confirm('Delete ride ' + rideId + ' permanently? This cannot be undone.')) return;
   try{
-    await api(`/api/rides/${rideId}`, {method:'DELETE'});
+    await api(isAdmin ? `/api/admin/rides/${rideId}` : `/api/rides/${rideId}`, {method:'DELETE'});
     alert('Ride deleted.');
   }catch(e){ alert('Could not delete: ' + e.message); }
   loadMyRides();
@@ -460,6 +460,7 @@ async function loadAdminRides(){
   try{
     const rides = await api('/api/admin/rides');
     renderRideList('adminRidesList', rides, false, true);
+    loadAdminReview();
   }catch(e){ showMsg('admin_msg', e.message, false); }
 }
 
@@ -619,3 +620,24 @@ setInterval(loadPublicUpcoming, PUBLIC_RIDE_REFRESH_INTERVAL_MS);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadPublicUpcoming();
 });
+
+async function loadAdminReview(){
+  try{
+    const users = await api('/api/admin/users');
+    document.getElementById('adminUsersList').innerHTML = users.length
+      ? users.map(u => `<div class="req"><div><b>${u.name}</b>${u.admin ? ' - <b>ADMIN</b>' : ''}<div class="muted">id ${u.id} - ${u.phone} - ${u.email || 'no email'}</div></div></div>`).join('')
+      : 'No users yet.';
+  }catch(e){ document.getElementById('adminUsersList').textContent = e.message; }
+  try{
+    const bookings = await api('/api/admin/bookings');
+    document.getElementById('adminBookingsList').innerHTML = bookings.length
+      ? bookings.map(b => `<div class="req"><div><b>${b.route}</b> - seat ${b.seatLabel}<div class="muted">${b.passengerName} - ${b.passengerPhone} - ride ${b.rideId}</div></div><span class="pill">${b.status}</span></div>`).join('')
+      : 'No bookings yet.';
+  }catch(e){ document.getElementById('adminBookingsList').textContent = e.message; }
+  try{
+    const ratings = await api('/api/admin/ratings');
+    document.getElementById('adminRatingsList').innerHTML = ratings.length
+      ? ratings.map(r => `<div class="req"><div><b>${r.stars} stars</b> ${r.ratedBy} to ${r.ratedUser}<div class="muted">ride ${r.rideId} - ${r.comment || ''}</div></div></div>`).join('')
+      : 'No ratings yet.';
+  }catch(e){ document.getElementById('adminRatingsList').textContent = e.message; }
+}
