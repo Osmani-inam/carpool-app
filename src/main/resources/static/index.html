@@ -257,14 +257,29 @@
   <!-- PORTFOLIO WIDGET -->
   <section id="tab-portfolio" class="active">
     <div class="card hero">
-      <div>
+      <div class="heroText">
+        <span class="heroBadge">🚗 Nanded ↔ Hyderabad Carpool</span>
         <h2>Find your ride home</h2>
-        <p>Browse all available rides and upcoming trip options from Nanded to Hyderabad and back.</p>
+        <p>Travel together, spend less. Book a seat in a car going your way, or post your own ride and share the cost.</p>
+        <div class="routeLine"><span class="routeCity">📍 Nanded</span><span class="routeDots"></span><span class="routeCar">🚗</span><span class="routeDots"></span><span class="routeCity">📍 Hyderabad</span></div>
+        <div class="heroStats">
+          <span class="miniStat">💺 <strong>Pick your seat</strong></span>
+          <span class="miniStat">📧 <strong>Email OTP login</strong></span>
+          <span class="miniStat">📍 <strong>Live location</strong></span>
+          <span class="miniStat">⭐ <strong>Ratings</strong></span>
+        </div>
       </div>
       <div class="heroActions">
-        <button class="btn small" onclick="setActiveTab('browse')">Search rides</button>
+        <button class="btn" onclick="setActiveTab('browse')">🔍 Search rides</button>
+        <button class="btn secondary" onclick="setActiveTab('postride')">➕ Post a ride</button>
         <button class="btn small secondary" onclick="loadPublicUpcoming()">Refresh</button>
       </div>
+    </div>
+
+    <div class="stepsRow">
+      <div class="stepCard"><div class="stepIcon">1️⃣</div><h3>Search your route</h3><p>Pick Nanded to Hyderabad or the way back, and choose your date.</p></div>
+      <div class="stepCard"><div class="stepIcon">2️⃣</div><h3>Book your seat</h3><p>See the seat map, request the seat you like, and wait for the owner to accept.</p></div>
+      <div class="stepCard"><div class="stepIcon">3️⃣</div><h3>Travel together</h3><p>Follow the live location on the day and rate your ride after the trip.</p></div>
     </div>
 
     <div id="publicUpcomingCard" class="card">
@@ -281,6 +296,8 @@
   </section>
 
 </main>
+
+<footer>🚗 Carpool · Nanded ↔ Hyderabad — travel together, spend less.<br><span>© 2026 Carpool. All rights reserved.</span></footer>
 
 <script src="script.js"></script>
 </body>

@@ -65,3 +65,50 @@
   .requestPopupActions{display:flex;gap:8px;margin-top:12px}
 
   header{background:#fffdf8} nav{background:#fff7e8} .card{box-shadow:0 2px 10px rgba(180,120,60,.08)} button.btn{border-radius:999px} nav button.active{color:#fff}
+
+  /* --- Design upgrade 30 Dec 2026 --- */
+  body{background:linear-gradient(180deg,#fdf6ec 0%,#fffaf1 40%,#f3f8f1 100%);min-height:100vh}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(180,120,60,.10)}
+  header h1{font-size:21px;font-weight:700}
+  nav{position:sticky;top:63px;z-index:19;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{white-space:nowrap;transition:all .15s}
+  nav button:hover{border-color:var(--accent);color:var(--accent)}
+  main{max-width:1040px}
+  .card{border-radius:20px;box-shadow:0 4px 20px rgba(180,120,60,.10)}
+  .hero{padding:34px 30px;border:none;background:linear-gradient(120deg,#ffe3c2 0%,#fff3df 45%,#d9efdd 100%);box-shadow:0 10px 34px rgba(180,120,60,.18)}
+  .heroBadge{display:inline-block;background:#fff;color:var(--accent2);border:1px solid rgba(30,122,79,.35);padding:5px 13px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:14px}
+  .hero h2{font-size:40px;line-height:1.12;color:#33241a}
+  .hero p{font-size:16px;max-width:520px;line-height:1.55}
+  .routeLine{display:flex;align-items:center;gap:10px;margin:20px 0 4px;font-weight:600}
+  .routeCity{background:#fff;border:1px solid var(--border);border-radius:999px;box-shadow:0 2px 8px rgba(180,120,60,.10)}
+  .routeDots{flex:1;max-width:130px;border-top:3px dotted var(--accent);opacity:.65}
+  .routeCar{font-size:24px}
+  .routeCity{background:#fff;border:1px solid var(--border);padding:7px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(180,120,60,.10)}
+  .heroStats{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .heroActions{flex-direction:column;align-items:stretch;min-width:190px}
+  .heroActions .btn{margin-top:0;padding:13px 20px;font-size:15px}
+  button.btn{transition:transform .12s,box-shadow .12s;box-shadow:0 4px 14px rgba(232,106,44,.28)}
+  button.btn:hover{transform:translateY(-1px);box-shadow:0 7px 20px rgba(232,106,44,.34)}
+  button.btn.secondary{box-shadow:none;background:#fff}
+  input,select{border-radius:12px;padding:11px 12px;transition:border-color .15s,box-shadow .15s}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,106,44,.18)}
+  .stepsRow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+  .stepCard{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 4px 20px rgba(180,120,60,.08)}
+  .stepIcon{font-size:26px;margin-bottom:8px}
+  .stepCard h3{margin:0 0 6px;font-size:16px;color:var(--text)}
+  .stepCard h3{margin:0 0 6px;font-size:16px;color:var(--text)}
+  .stepCard p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .ride{border-radius:16px;transition:transform .12s,box-shadow .12s}
+  .ride:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(180,120,60,.14)}
+  .widgetPreview{border-style:solid;border-radius:16px}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 16px 36px;line-height:1.7}
+  footer span{font-size:12px}
+  @media (max-width:700px){
+    header{padding:14px 16px} nav{top:57px;padding:10px 14px}
+    main{padding:16px 14px}
+    .hero{padding:26px 20px} .hero h2{font-size:31px}
+    .heroActions{width:100%}
+    .stepsRow{grid-template-columns:1fr}
+    .routeDots{max-width:44px}
+  }
